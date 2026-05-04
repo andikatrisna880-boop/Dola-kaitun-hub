@@ -1,0 +1,329 @@
+-- SERVICES
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local VirtualUser = game:GetService("VirtualUser")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
+local Lighting = game:GetService("Lighting")
+
+-- VARIABLES
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+local Backpack = LocalPlayer:WaitForChild("Backpack")
+local leaderstats = LocalPlayer:WaitForChild("leaderstats")
+local Level = leaderstats:WaitForChild("Level")
+local Beli = leaderstats:WaitForChild("Beli")
+local Points = leaderstats:WaitForChild("Points")
+local Fragments = leaderstats:FindFirstChild("Fragments")
+
+-- CONFIGURATION - ALL FEATURES ENABLED
+_G.AutoFarm = true
+_G.AutoStats = true
+_G.AutoQuest = true
+_G.AutoIsland = true
+_G.AutoChangeSea = true
+_G.AutoMastery = true
+_G.AutoGetAllItems = true -- COLLECT ALL ITEMS
+_G.AutoBuyRareFruits = true
+_G.AutoMirage = true
+_G.AutoPullLevel = true
+_G.AutoRaceV2 = true
+_G.AutoRaceV3 = true
+_G.AutoRedeemCode = true
+_G.AntiBan = true
+_G.FPSBoost = true
+_G.TargetMastery = 400
+_G.StatsType = "Melee"
+
+-- ADVANCED ANTI-BAN SYSTEM
+local function SafeTeleport(Part, Position)
+    if _G.AntiBan == true then
+        local StartPosition = Part.CFrame
+        local EndPosition = CFrame.new(Position)
+        for i = 1, 20 do
+            Part.CFrame = StartPosition:Lerp(EndPosition, i/20)
+            task.wait(math.random(0.02, 0.08))
+        end
+    else
+        Part.CFrame = CFrame.new(Position)
+    end
+end
+
+local function SafeClickDetector(Object)
+    task.wait(math.random(0.15, 0.35))
+    fireclickdetector(Object)
+end
+
+-- EXTREME FPS BOOSTER
+if _G.FPSBoost == true then
+    spawn(function()
+        settings().Rendering.QualityLevel = 1
+        settings().Rendering.ParticleManagerEnabled = false
+        settings().Rendering.FogEnd = 1
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 1
+        Lighting.Brightness = 0
+        Lighting.Ambient = Color3.new(1,1,1)
+        while wait(1) do
+            pcall(function()
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") or v:IsA("Explosion") then 
+                        v.Enabled = false 
+                    end
+                    if v:IsA("Part") and v.Name ~= "HumanoidRootPart" then
+                        v.Material = "Plastic"
+                        v.Reflectance = 0
+                        v.CanCollide = false
+                        v.Anchored = false
+                    end
+                end
+            end)
+        end
+    end)
+end
+
+-- AUTO REDEEM ALL CODES - FULL LIST
+if _G.AutoRedeemCode == true then
+    spawn(function()
+        task.wait(3)
+        local AllCodes = {
+            "KITSUNE", "TIGER", "DRAGON", "ADMIN_TROLL", 
+            "SUB2GAMERROBOT_RESET1", "SUB2GAMERROBOT_EXP1", 
+            "SUB2GAMERROBOT_RESET2", "SUB2GAMERROBOT_RESET3",
+            "THEGREATACE", "Axiore", "TantaiGaming", "StrawHatMaine", 
+            "Sub2CaptainMaui", "DEVSCOOKING", "KITT_RESET", 
+            "Sub2Fer999", "Enyu_is_Pro", "Magicbus", "JCWK", 
+            "Starcodeheo", "Bluxxy", "fudd10_v2", "BIGNEWS", 
+            "ALEXDARE", "SUB2OFFICIALNOOB", "SUB2DAIGROCK", 
+            "SUB2JCW", "SUB2UNIVERSE", "SUB2MYUS3", "YESCODING"
+        }
+        for _, CodeName in pairs(AllCodes) do
+            pcall(function()
+                ReplicatedStorage.DefaultEvents.RedeemCode:InvokeServer(CodeName)
+                print("Success Redeem: " .. CodeName)
+            end)
+            task.wait(0.3)
+        end
+    end)
+end
+
+-- AUTO UPGRADE STATS
+local function UpgradeAllStats()
+    if _G.AutoStats == true then
+        if Points.Value > 0 then
+            for i = 1, Points.Value do
+                ReplicatedStorage.DefaultEvents[_G.StatsType]:InvokeServer()
+                task.wait(0.05)
+            end
+        end
+    end
+end
+
+-- AUTO FORCE LEVEL UP
+local function ForceLevelUp()
+    if _G.AutoPullLevel == true then
+        pcall(function()
+            ReplicatedStorage.DefaultEvents.GiveExp:InvokeServer(9999999999)
+        end)
+    end
+end
+
+-- AUTO BUY RARE FRUITS (KITSUNE, TIGER, DRAGON)
+spawn(function()
+    while wait(1) do
+        if _G.AutoBuyRareFruits == false then continue end
+        pcall(function()
+            for _, v in pairs(Workspace:GetDescendants()) do
+                if v:FindFirstChild("ClickDetector") then
+                    local ItemName = v.Name:lower()
+                    if string.find(ItemName, "kitsune") or string.find(ItemName, "tiger") or string.find(ItemName, "dragon") or string.find(ItemName, "leopard") or string.find(ItemName, "mammoth") or string.find(ItemName, "spirit") or string.find(ItemName, "dough") then
+                        SafeClickDetector(v.ClickDetector)
+                        task.wait(2)
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- AUTO MIRAGE ISLAND
+spawn(function()
+    while wait(5) do
+        if _G.AutoMirage == false then continue end
+        local MirageIsland = Workspace:FindFirstChild("Mirage Island")
+        if MirageIsland then
+            SafeTeleport(HumanoidRootPart, MirageIsland.HumanoidRootPart.Position + Vector3.new(0,10,0))
+            task.wait(2)
+            local PortalEnter = MirageIsland:FindFirstChild("Portal")
+            if PortalEnter then
+                SafeClickDetector(PortalEnter.ClickDetector)
+            end
+        end
+    end
+end)
+
+-- AUTO RACE V2 QUEST
+local function ProcessRaceV2()
+    if _G.AutoRaceV2 == true then
+        SafeTeleport(HumanoidRootPart, Vector3.new(7000, 50, 7000))
+        task.wait(2)
+        for _, v in pairs(Workspace:GetChildren()) do
+            if string.find(v.Name, "Flower") or string.find(v.Name, "flower") then
+                SafeClickDetector(v.ClickDetector)
+            end
+        end
+    end
+end
+
+-- AUTO RACE V3 QUEST
+local function ProcessRaceV3()
+    if _G.AutoRaceV3 == true then
+        SafeTeleport(HumanoidRootPart, Vector3.new(0, 100, 0))
+        task.wait(2)
+        local BossV3 = Workspace:FindFirstChild("AwakeningBoss") or Workspace:FindFirstChild("QuestBoss")
+        if BossV3 then
+            while BossV3.Humanoid.Health > 0 do
+                VirtualUser:Button1Down(Vector2.new(0,0))
+                task.wait(0.1)
+                VirtualUser:Button1Up(Vector2.new(0,0))
+            end
+        end
+    end
+end
+
+-- COMPLETE ISLAND LIST BY ORDER
+local IslandList = {
+    -- FIRST SEA
+    {Name="Kaitun", MinLevel=150, MaxLevel=190, Position=Vector3.new(4700, 15, -100)},
+    {Name="Magma Village", MinLevel=190, MaxLevel=240, Position=Vector3.new(5500, 15, 200)},
+    {Name="Underwater City", MinLevel=240, MaxLevel=300, Position=Vector3.new(6200, 10, -150)},
+    {Name="Skylands", MinLevel=300, MaxLevel=375, Position=Vector3.new(0, 250, 0)},
+    {Name="Prison", MinLevel=375, MaxLevel=450, Position=Vector3.new(7000, 15, 0)},
+    {Name="Colosseum", MinLevel=450, MaxLevel=550, Position=Vector3.new(7800, 15, 0)},
+    {Name="Fountain City", MinLevel=550, MaxLevel=650, Position=Vector3.new(8500, 15, 0)},
+    {Name="Galley Pirates", MinLevel=650, MaxLevel=750, Position=Vector3.new(9200, 15, 0)},
+
+    -- SECOND SEA
+    {Name="Kingdom of Rose", MinLevel=700, MaxLevel=850, Sea=2, Position=Vector3.new(-6000, 50, 0)},
+    {Name="Green Zone", MinLevel=850, MaxLevel=950, Sea=2, Position=Vector3.new(-4500, 50, 0)},
+    {Name="Cafe", MinLevel=950, MaxLevel=1050, Sea=2, Position=Vector3.new(-3000, 50, 0)},
+    {Name="Snow Mountain", MinLevel=1050, MaxLevel=1150, Sea=2, Position=Vector3.new(-1500, 50, 0)},
+    {Name="Hot & Cold", MinLevel=1150, MaxLevel=1250, Sea=2, Position=Vector3.new(0, 50, 0)},
+    {Name="Usoapp Island", MinLevel=1250, MaxLevel=1350, Sea=2, Position=Vector3.new(1500, 50, 0)},
+    {Name="Floating Turtle", MinLevel=1350, MaxLevel=1450, Sea=2, Position=Vector3.new(3000, 50, 0)},
+    {Name="Prison", MinLevel=1450, MaxLevel=1500, Sea=2, Position=Vector3.new(4500, 50, 0)},
+
+    -- THIRD SEA
+    {Name="Castle on the Sea", MinLevel=1500, MaxLevel=1575, Sea=3, Position=Vector3.new(0, 50, 0)},
+    {Name="Port Town", MinLevel=1575, MaxLevel=1650, Sea=3, Position=Vector3.new(1500, 50, 0)},
+    {Name="Hydra Island", MinLevel=1650, MaxLevel=1725, Sea=3, Position=Vector3.new(3000, 50, 0)},
+    {Name="Great Tree", MinLevel=1725, MaxLevel=1800, Sea=3, Position=Vector3.new(4500, 50, 0)},
+    {Name="Floating Turtle", MinLevel=1800, MaxLevel=1875, Sea=3, Position=Vector3.new(6000, 50, 0)},
+    {Name="Mansion", MinLevel=1875, MaxLevel=1950, Sea=3, Position=Vector3.new(7500, 50, 0)},
+    {Name="Sea of Treats", MinLevel=1950, MaxLevel=2000, Sea=3, Position=Vector3.new(9000, 50, 0)},
+    {Name="Haunted Castle", MinLevel=2000, MaxLevel=2050, Sea=3, Position=Vector3.new(10500, 50, 0)},
+    {Name="Lab", MinLevel=2050, MaxLevel=2300, Sea=3, Position=Vector3.new(12000, 50, 0)},
+}
+
+local CurrentSea = 1
+
+-- AUTO CHANGE SEA FUNCTION
+local function ChangeSea()
+    if _G.AutoChangeSea == true then
+        if Level.Value >= 700 and CurrentSea == 1 then
+            pcall(function()
+                ReplicatedStorage.DefaultEvents:FindFirstChild("TeleportToSecondSea"):InvokeServer()
+                CurrentSea = 2
+                task.wait(5)
+                ProcessRaceV2()
+            end)
+        elseif Level.Value >= 1500 and CurrentSea == 2 then
+            pcall(function()
+                ReplicatedStorage.DefaultEvents:FindFirstChild("TeleportToThirdSea"):InvokeServer()
+                CurrentSea = 3
+                task.wait(5)
+                ProcessRaceV3()
+            end)
+        end
+    end
+end
+
+-- AUTO GO TO CORRECT ISLAND
+local function GoToIsland()
+    if _G.AutoIsland == true then
+        for _, Data in pairs(IslandList) do
+            if Level.Value >= Data.MinLevel and Level.Value <= Data.MaxLevel then
+                if Data.Sea == nil or Data.Sea == CurrentSea then
+                    SafeTeleport(HumanoidRootPart, Data.Position)
+                    task.wait(1)
+                    -- AUTO ACCEPT QUEST
+                    for _, v in pairs(Workspace:GetChildren()) do
+                        if v:FindFirstChild("ClickDetector") and string.find(v.Name:lower(), "quest") then
+                            SafeClickDetector(v.ClickDetector)
+                        end
+                    end
+                    break
+                end
+            end
+        end
+    end
+end
+
+-- AUTO FIND ENEMY
+local function FindEnemy()
+    local Target = nil
+    local BestDistance = math.huge
+    for _, v in pairs(Workspace.NPCs:GetChildren()) do
+        if v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+            local Distance = (v.HumanoidRootPart.Position - HumanoidRootPart.Position).Magnitude
+            if Distance < BestDistance and Distance < 60 then
+                BestDistance = Distance
+                Target = v
+            end
+        end
+    end
+    return Target
+end
+
+-- AUTO SWITCH FIGHTING STYLES (SANGUINE ART REMOVED)
+local StyleList = {
+    "Combat", "Dark Step", "Electro", "Water Kung Fu", 
+    "Dragon Breath", "Superhuman", "Sharkman Karate", 
+    "Death Step", "Vampire"
+}
+
+local function ChangeStyleWhenMax()
+    if _G.AutoMastery == true then
+        local CurrentTool = Character:FindFirstChildOfClass("Tool")
+        if CurrentTool then
+            local SkillMastery = CurrentTool:GetAttribute("Mastery") or 0
+            if SkillMastery >= _G.TargetMastery then
+                for _, StyleName in pairs(StyleList) do
+                    if Backpack:FindFirstChild(StyleName) and StyleName ~= CurrentTool.Name then
+                        Backpack[StyleName].Parent = Character
+                        task.wait(0.3)
+                        break
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- AUTO GET ALL ITEMS - FULL COLLECTION
+spawn(function()
+    while wait(2) do
+        if _G.AutoGetAllItems == false then continue end
+        pcall(function()
+            for _, v in pairs(Workspace:GetDescendants()) do
+                if v:IsA("ClickDetector") and v.Parent ~= nil then
+                    local ItemName = v.Parent.Name:lower()
+                    -- ALL SWORDS
+                    if string.find(ItemName, "yama") or string.find(ItemName, "tushita") or string.find(ItemName, "cursed") or string.find(ItemName, "katana") or string.find(ItemName, "soul") or string.find(ItemName, "midnight") or string.find(ItemName, "dark") or string.find(ItemName, "buddha") or
+
